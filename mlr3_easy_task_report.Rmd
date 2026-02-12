@@ -1,40 +1,73 @@
-
 ---
-title: "GSoC 2026: mlr3 Integration – Easy Task"
-author: "SACHIN KUMAR"
-date: "February 2026"
+title: "GSoC 2026: mlr3 & OpenML Integration"
+subtitle: "Easy Task Submission – Task Conversion Validation"
+author: "Sachin Kumar"
+date: "`r Sys.Date()`"
 output: html_document
 ---
 
-## 1. Dataset Selection Logic
+# 1. Project Objective
 
-### Dataset 1: kr-vs-kp (Task ID 3)
-- Binary classification dataset
-- 3196 instances
-- 36 categorical features
-- Balanced class distribution
+The objective of this task is to validate the seamless conversion of OpenML tasks into **mlr3** task objects using the `mlr3oml` extension.  
 
-### Dataset 2: letter (Task ID 6)
-- Multiclass classification dataset (26 classes)
-- 20000 instances
-- 16 numeric features
+Specifically, this task ensures that:
 
-## 2. Implementation
+- Metadata (feature types, target variable, class labels) is preserved.
+- Binary and multiclass classification problems are correctly interpreted.
+- The transition from `OMLTask` → `TaskClassif` is robust and lossless.
+- The OpenML API communication via `mlr3oml` works as expected.
+
+This validation is critical for ensuring reproducibility and reliability in machine learning workflows built on `mlr3`.
+
+---
+
+# 2. Dataset Selection Logic
+
+To thoroughly evaluate the conversion pipeline, two datasets with distinct structural properties were selected:
+
+| Dataset   | OpenML ID | Type        | Features            | Instances | Validation Goal |
+|------------|------------|------------|--------------------|------------|----------------|
+| kr-vs-kp   | 3          | Binary     | 36 Categorical     | 3,196      | Validate factor (`fct`) mapping and binary class detection |
+| letter     | 6          | Multiclass | 16 Numeric         | 20,000     | Validate integer (`int`) handling and multiclass target detection |
+
+## Rationale
+
+### 1. kr-vs-kp (Chess Endgame Dataset)
+- Entirely categorical features
+- Binary classification problem
+- Tests:
+  - Factor preservation (`fct`)
+  - Correct two-class detection
+  - Proper target assignment
+
+### 2. letter (Letter Recognition Dataset)
+- Entirely numeric features
+- 26-class classification problem
+- Tests:
+  - Integer feature handling
+  - High-cardinality target detection
+  - Multiclass classification support
+
+Together, these datasets provide strong coverage of common ML scenarios.
+
+---
+
+# 3. Implementation
+
+The following R code fetches tasks from OpenML and converts them into `mlr3` task objects.
 
 ```{r}
 library(mlr3)
 library(mlr3oml)
 
+# --- Task 1: kr-vs-kp (Binary Classification) ---
 task1_raw <- mlr3oml::otsk(3)
 task1 <- as_task(task1_raw)
+
 print(task1)
 
+# --- Task 2: letter (Multiclass Classification) ---
 task2_raw <- mlr3oml::otsk(6)
 task2 <- as_task(task2_raw)
+
 print(task2)
-```
-
-## 3. Understanding
-
-`otsk()` retrieves an OpenML task and returns an OMLTask object.  
-`as_task()` converts it into a usable mlr3 TaskClassif object.

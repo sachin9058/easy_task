@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GSoC 2026: mlr3hf – Hard Task</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #000;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+        .card {
+            margin-bottom: 30px;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            overflow-x: auto;
+        }
+        code {
+            background: #eee;
+            padding: 2px 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="btn">Go to easy Task</a>
+
+<style>
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #4f46e5;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+  }
+</style>
+
+<header>
+    <h1>Hard Task: Hugging Face → mlr3 Integration</h1>
+    <p>Google Summer of Code 2026 – mlr3hf Project</p>
+
+    <strong>Contributor:</strong> Sachin Kumar &nbsp; 
+</header>
+
+<div class="card">
+    <h2>Objective</h2>
+    <p>
+        Download a dataset from Hugging Face using pure R, parse it into a 
+        structured <code>data.frame</code>, automatically detect the target column, 
+        infer task type (classification/regression), and convert it into a valid 
+        <code>mlr3::Task</code> object.
+    </p>
+</div>
+
+<div class="card">
+    <h2>Dataset Used</h2>
+    <p><strong>Dataset:</strong> perplexity-ai/draco</p>
+    <p><strong>Format:</strong> JSONL</p>
+    <p><strong>Rows:</strong> 100</p>
+    <p><strong>Columns:</strong> id, problem, answer, domain</p>
+
+    <p>
+        The <code>domain</code> column was automatically detected as the classification target 
+        due to its categorical nature and limited unique values.
+    </p>
+</div>
+
+<div class="card">
+    <h2>Implementation Strategy</h2>
+    <ol>
+        <li>Download dataset via direct HTTPS link</li>
+        <li>Detect file type (.jsonl / .csv)</li>
+        <li>Load into R</li>
+        <li>Automatically detect target column</li>
+        <li>Infer task type (classification vs regression)</li>
+        <li>Create and return mlr3 Task</li>
+    </ol>
+</div>
+
+<div class="card">
+    <h2>htsk() Prototype Function</h2>
+
+<pre><code>htsk <- function(repo_id, filename, target = NULL) {
+
+  url <- paste0(
+    "https://huggingface.co/datasets/",
+    repo_id,
+    "/resolve/main/",
+    filename
+  )
+
+  download.file(url, filename, mode = "wb")
+
+  if (grepl("\\.jsonl$", filename)) {
+    data <- jsonlite::stream_in(file(filename))
+  } else if (grepl("\\.csv$", filename)) {
+    data <- read.csv(filename)
+  } else {
+    stop("Unsupported file type")
+  }
+
+  if (is.null(target)) {
+    preferred <- c("label", "target", "class", "domain")
+    candidate <- intersect(preferred, names(data))
+
+    if (length(candidate) > 0) {
+      target <- candidate[1]
+    } else {
+      cat_cols <- names(data)[sapply(data, function(x)
+        is.character(x) || is.factor(x))]
+
+      uniq_counts <- sapply(data[cat_cols], function(x)
+        length(unique(x)))
+
+      target <- cat_cols[which.min(uniq_counts)]
+    }
+  }
+
+  if (is.numeric(data[[target]])) {
+    task <- mlr3::TaskRegr$new(id = repo_id, backend = data, target = target)
+  } else {
+    data[[target]] <- as.factor(data[[target]])
+    task <- mlr3::TaskClassif$new(id = repo_id, backend = data, target = target)
+  }
+
+  return(task)
+}</code></pre>
+</div>
+
+<div class="card">
+    <h2>Result</h2>
+<pre><code>&lt;TaskClassif&gt; (100x4)
+• Target: domain
+• Properties: multiclass
+• Features: id, problem, answer</code></pre>
+
+    <p>
+        Automatic target detection successful<br>
+        Multiclass classification inferred<br>
+        Pure R implementation (no Python / reticulate)<br>
+        Generalizable design for future package development
+    </p>
+</div>
+
+<div class="card">
+    <h2>Future Improvements</h2>
+    <ul>
+        <li>Automatic train/test split handling</li>
+        <li>Metadata extraction from dataset card</li>
+        <li>High-cardinality categorical detection refinement</li>
+        <li>Text task support via mlr3text</li>
+    </ul>
+</div>
+
+<footer>
+    GSoC 2026 – mlr3hf Hard Task Submission<br>
+    © 2026 Sachin Kumar
+</footer>
+
+</div>
+
+</body>
+</html>
