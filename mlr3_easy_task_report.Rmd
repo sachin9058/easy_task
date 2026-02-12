@@ -1,0 +1,40 @@
+
+---
+title: "GSoC 2026: mlr3 Integration – Easy Task"
+author: "SACHIN KUMAR"
+date: "February 2026"
+output: html_document
+---
+
+## 1. Dataset Selection Logic
+
+### Dataset 1: kr-vs-kp (Task ID 3)
+- Binary classification dataset
+- 3196 instances
+- 36 categorical features
+- Balanced class distribution
+
+### Dataset 2: letter (Task ID 6)
+- Multiclass classification dataset (26 classes)
+- 20000 instances
+- 16 numeric features
+
+## 2. Implementation
+
+```{r}
+library(mlr3)
+library(mlr3oml)
+
+task1_raw <- mlr3oml::otsk(3)
+task1 <- as_task(task1_raw)
+print(task1)
+
+task2_raw <- mlr3oml::otsk(6)
+task2 <- as_task(task2_raw)
+print(task2)
+```
+
+## 3. Understanding
+
+`otsk()` retrieves an OpenML task and returns an OMLTask object.  
+`as_task()` converts it into a usable mlr3 TaskClassif object.

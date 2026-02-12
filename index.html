@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GSoC 2026: mlr3 Integration – Sachin Kumar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --code-bg: #0f172a;
+            --accent-gold: #fbbf24;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        header h1 {
+            font-size: 2.8em;
+            font-weight: 800;
+            background: linear-gradient(to right, #4f46e5, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .badge-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            padding: 5px 15px;
+            border-radius: 99px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            font-size: 1.5em;
+            margin-top: 0;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        h2 i { color: var(--primary); }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item b { color: var(--text-muted); font-size: 0.9em; text-transform: uppercase; }
+        .info-item p { margin: 5px 0 0 0; font-weight: 600; }
+
+        pre {
+            background: var(--code-bg);
+            color: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95em;
+            position: relative;
+            overflow-x: auto;
+            border-left: 4px solid var(--primary);
+        }
+
+        code {
+            font-family: 'Fira Code', 'Courier New', monospace;
+        }
+
+        .highlight {
+            background: #fffbeb;
+            border-left: 4px solid var(--accent-gold);
+            padding: 20px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+            color: #92400e;
+        }
+
+        .dataset-meta {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .meta-tag {
+            font-size: 0.8em;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            .info-grid, .highlight { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+    <h1><i class="fas fa-rocket"></i> mlr3 OpenML Integration</h1>
+    <p>Proposal Component: Easy Task Submission</p>
+    <div class="badge-container">
+        <span class="badge">GSoC 2026</span>
+        <span class="badge">mlr3oml</span>
+        <span class="badge">Validation</span>
+    </div>
+</header>
+
+<div class="card">
+    <h2><i class="fas fa-user-circle"></i> Contributor Information</h2>
+    <div class="info-grid">
+        <div class="info-item">
+            <b>Candidate</b>
+            <p>Sachin Kumar</p>
+        </div>
+        <div class="info-item">
+            <b>Task Level</b>
+            <p>Easy Task (Initial Integration)</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-database"></i> Dataset Selection Strategy</h2>
+
+    <div style="margin-bottom: 25px;">
+        <h3 style="margin-bottom:5px;">1. kr-vs-kp (Task ID 3)</h3>
+        <div class="dataset-meta">
+            <span class="meta-tag">Binary Class</span>
+            <span class="meta-tag">Categorical Features</span>
+            <span class="meta-tag">N=3196</span>
+        </div>
+        <p>Targeting edge-case validation for <strong>high-cardinality categorical encoding</strong> and binary label parity between OpenML and <code>mlr3</code>.</p>
+    </div>
+
+    <div>
+        <h3 style="margin-bottom:5px;">2. letter (Task ID 6)</h3>
+        <div class="dataset-meta">
+            <span class="meta-tag">Multiclass</span>
+            <span class="meta-tag">Numeric Features</span>
+            <span class="meta-tag">N=20000</span>
+        </div>
+        <p>Ensures that the <code>as_task</code> converter correctly maps <strong>multiclass targets</strong> and preserves double-precision numeric features.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-code"></i> Implementation</h2>
+<pre><code># Load core libraries
+library(mlr3)
+library(mlr3oml)
+
+# Execution: Dataset 1 (Binary)
+task1_raw <- mlr3oml::otsk(3)
+task1     <- as_task(task1_raw)
+print(task1)
+
+# Execution: Dataset 2 (Multiclass)
+task2_raw <- mlr3oml::otsk(6)
+task2     <- as_task(task2_raw)
+print(task2)</code></pre>
+</div>
+
+<div class="card">
+    <h2><i class="fas fa-vial"></i> Verification Results</h2>
+    <div class="highlight">
+        <div class="check-item"><i class="fas fa-check-circle"></i> Binary Handling</div>
+        <div class="check-item"><i class="fas fa-check-circle"></i> Multiclass Detection</div>
+        <div class="check-item"><i class="fas fa-check-circle"></i> Feature Typing</div>
+        <div class="check-item"><i class="fas fa-check-circle"></i> Object Parity</div>
+    </div>
+</div>
+
+<footer>
+    <p>Google Summer of Code 2026 • mlr3hf Project</p>
+</footer>
+
+</div>
+
+</body>
+</html>
